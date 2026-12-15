@@ -2,21 +2,22 @@
 <resources>
     <string name="app_name">NIBO</string>
     <string name="app_slogan">Ton petit monde. Ton meilleur compagnon.</string>
-
     <string name="floating_channel_name">NIBO Flottant</string>
     <string name="floating_channel_desc">Garde ton petit robot compagnon au-dessus des autres applications lorsqu’il est activé.</string>
     <string name="floating_notification_title">NIBO flotte</string>
     <string name="floating_notification_text">Appuie pour revenir à NIBO ou utilise les commandes rapides.</string>
     <string name="floating_action_talk">Parler</string>
     <string name="floating_action_hide">Masquer</string>
-
+    <string name="floating_panel_title">Salut, c’est NIBO !</string>
+    <string name="floating_panel_message">Je suis là. Lance une conversation vocale ou ouvre le chat NIBO complet.</string>
+    <string name="floating_action_open_chat">Ouvrir le chat</string>
+    <string name="floating_action_collapse">Réduire</string>
     <string name="mic_permission_title">Microphone pour le mode vocal</string>
     <string name="mic_permission_message">NIBO a besoin du microphone uniquement lorsque tu lui parles.</string>
     <string name="overlay_permission_title">Afficher au-dessus des applications</string>
     <string name="overlay_permission_message">Autorise NIBO à s’afficher au-dessus des autres applications pour activer la bulle flottante.</string>
     <string name="notification_permission_title">Notifications du compagnon</string>
     <string name="notification_permission_message">Android exige une notification tant que NIBO Flottant est actif.</string>
-
     <string name="action_allow">Continuer</string>
     <string name="action_not_now">Plus tard</string>
     <string name="action_open_settings">Ouvrir les paramètres</string>

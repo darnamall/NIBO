@@ -22,6 +22,7 @@ import {
 } from '../types/nibo';
 import { getText, isRtl } from '../i18n/translations';
 import { getIdTokenOrNull } from '../lib/firebase';
+import { isAndroidApp, isNativeDeviceControlEnabled, openAccessibilitySettings, runNativeDeviceCommand } from '../lib/androidBridge';
 
 interface ChatVoiceScreenProps {
   profile: UserProfile;
@@ -47,6 +48,32 @@ interface SpeechRecognitionInstance {
   onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onerror: ((ev: { error: string }) => void) | null;
   onend: (() => void) | null;
+}
+
+function parseNativeDeviceCommand(raw: string): { command: string; label: string } | null {
+  const text = raw.trim().toLowerCase().replace(/[؟?!.,،]/g, '').replace(/\s+/g, ' ');
+  const aliases: Array<[RegExp, string, string]> = [
+    [/^(افتح|شغل|شغّل|روح ل|امشي ل|اذهب الى|افتحلي)\s+(واتساب|whatsapp)$/, 'whatsapp', 'واتساب'],
+    [/^(open|launch|start|ouvre|lance)\s+whatsapp$/, 'whatsapp', 'WhatsApp'],
+    [/^(افتح|شغل|شغّل|روح ل|امشي ل)\s+(يوتيوب|youtube)$/, 'youtube', 'يوتيوب'],
+    [/^(open|launch|start|ouvre|lance)\s+youtube$/, 'youtube', 'YouTube'],
+    [/^(افتح|شغل|شغّل|روح ل)\s+(انستغرام|انستجرام|instagram)$/, 'instagram', 'إنستغرام'],
+    [/^(open|launch)\s+instagram$/, 'instagram', 'Instagram'],
+    [/^(افتح|شغل|شغّل|روح ل)\s+(فيسبوك|facebook)$/, 'facebook', 'فيسبوك'],
+    [/^(open|launch)\s+facebook$/, 'facebook', 'Facebook'],
+    [/^(افتح|شغل|شغّل)\s+(كروم|chrome)$/, 'chrome', 'Chrome'],
+    [/^(open|launch)\s+chrome$/, 'chrome', 'Chrome'],
+  ];
+  for (const [pattern, app, label] of aliases) {
+    if (pattern.test(text)) return { command: \`open_app:\${app}\`, label: \`فتح \${label}\` };
+  }
+  if (/^(ارجع|رجوع|للخلف|عودة|back|go back|retour)$/.test(text)) return { command: 'back', label: 'الرجوع للخلف' };
+  if (/^(الرئيسية|افتح الرئيسية|home|go home|accueil)$/.test(text)) return { command: 'home', label: 'الشاشة الرئيسية' };
+  if (/^(انزل|انزل لتحت|اسكرول لتحت|مرر لتحت|scroll down|descends)$/.test(text)) return { command: 'scroll_down', label: 'التمرير للأسفل' };
+  if (/^(اطلع|اطلع لفوق|اسكرول لفوق|مرر لفوق|scroll up|remonte)$/.test(text)) return { command: 'scroll_up', label: 'التمرير للأعلى' };
+  const tap = text.match(/^(?:اضغط على|انقر على|اكبس على|tap|click|press|appuie sur)\s+(.{1,80})$/);
+  if (tap?.[1]) return { command: \`tap_text:\${tap[1]}\`, label: \`الضغط على \${tap[1]}\` };
+  return null;
 }
 
 export function ChatVoiceScreen({
@@ -201,6 +228,24 @@ export function ChatVoiceScreen({
 
     try {
       await onSaveMessage('user', clean, 'happy');
+
+      const deviceCommand = isAndroidApp() ? parseNativeDeviceCommand(clean) : null;
+      if (deviceCommand) {
+        if (!isNativeDeviceControlEnabled()) {
+          setErrorMsg('لتنفيذ الأوامر على التطبيقات، فعّل خدمة NIBO للتحكم من إعدادات تسهيلات الاستخدام.');
+          openAccessibilitySettings();
+          onSetEmotion('curious');
+          return;
+        }
+        const accepted = runNativeDeviceCommand(deviceCommand.command);
+        const reply = accepted
+          ? \`حاضر! أرسلت أمر \${deviceCommand.label} إلى هاتفك. إذا لم ينفّذ، تأكد أن التطبيق أو العنصر ظاهر ومتاح.\`
+          : 'لم أتمكن من إرسال الأمر للهاتف. تحقق من تفعيل صلاحية التحكم.';
+        await onSaveMessage('assistant', reply, accepted ? 'happy' : 'sad');
+        onSetEmotion(accepted ? 'excited' : 'sad');
+        if (profile.voiceEnabled) void speakText(reply);
+        return;
+      }
       const token = await getIdTokenOrNull();
       const res = await fetch('/api/chat', {
         method: 'POST',

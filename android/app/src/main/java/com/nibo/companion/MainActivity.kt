@@ -28,6 +28,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.webkit.WebViewAssetLoader
 
 /**
  * MainActivity hosts the NIBO web application inside a hardened WebView
@@ -43,8 +44,13 @@ class MainActivity : AppCompatActivity() {
     private var pendingOpenVoice: Boolean = false
     private var startFloatingAfterNotificationPermission: Boolean = false
 
-    private val appUrl: String by lazy { BuildConfig.NIBO_APP_URL }
-    private val appHost: String by lazy { Uri.parse(appUrl).host.orEmpty() }
+    private val appUrl = "https://appassets.androidplatform.net/assets/nibo-web/index.html"
+    private val appHost = "appassets.androidplatform.net"
+    private val assetLoader: WebViewAssetLoader by lazy {
+        WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+    }
 
     private val requestMicPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -126,6 +132,14 @@ class MainActivity : AppCompatActivity() {
         target.addJavascriptInterface(NiboNativeBridge(), "NiboAndroid")
 
         target.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): android.webkit.WebResourceResponse? {
+                val requestUrl = request?.url ?: return null
+                return assetLoader.shouldInterceptRequest(requestUrl)
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
                 request: WebResourceRequest?

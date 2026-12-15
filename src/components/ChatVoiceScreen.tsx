@@ -65,14 +65,14 @@ function parseNativeDeviceCommand(raw: string): { command: string; label: string
     [/^(open|launch)\s+chrome$/, 'chrome', 'Chrome'],
   ];
   for (const [pattern, app, label] of aliases) {
-    if (pattern.test(text)) return { command: \`open_app:\${app}\`, label: \`فتح \${label}\` };
+    if (pattern.test(text)) return { command: `open_app:${app}`, label: `فتح ${label}` };
   }
   if (/^(ارجع|رجوع|للخلف|عودة|back|go back|retour)$/.test(text)) return { command: 'back', label: 'الرجوع للخلف' };
   if (/^(الرئيسية|افتح الرئيسية|home|go home|accueil)$/.test(text)) return { command: 'home', label: 'الشاشة الرئيسية' };
   if (/^(انزل|انزل لتحت|اسكرول لتحت|مرر لتحت|scroll down|descends)$/.test(text)) return { command: 'scroll_down', label: 'التمرير للأسفل' };
   if (/^(اطلع|اطلع لفوق|اسكرول لفوق|مرر لفوق|scroll up|remonte)$/.test(text)) return { command: 'scroll_up', label: 'التمرير للأعلى' };
   const tap = text.match(/^(?:اضغط على|انقر على|اكبس على|tap|click|press|appuie sur)\s+(.{1,80})$/);
-  if (tap?.[1]) return { command: \`tap_text:\${tap[1]}\`, label: \`الضغط على \${tap[1]}\` };
+  if (tap?.[1]) return { command: `tap_text:${tap[1]}`, label: `الضغط على ${tap[1]}` };
   return null;
 }
 
@@ -239,7 +239,7 @@ export function ChatVoiceScreen({
         }
         const accepted = runNativeDeviceCommand(deviceCommand.command);
         const reply = accepted
-          ? \`حاضر! أرسلت أمر \${deviceCommand.label} إلى هاتفك. إذا لم ينفّذ، تأكد أن التطبيق أو العنصر ظاهر ومتاح.\`
+          ? `حاضر! أرسلت أمر ${deviceCommand.label} إلى هاتفك. إذا لم ينفّذ، تأكد أن التطبيق أو العنصر ظاهر ومتاح.`
           : 'لم أتمكن من إرسال الأمر للهاتف. تحقق من تفعيل صلاحية التحكم.';
         await onSaveMessage('assistant', reply, accepted ? 'happy' : 'sad');
         onSetEmotion(accepted ? 'excited' : 'sad');

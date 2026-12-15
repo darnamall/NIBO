@@ -1,5 +1,6 @@
 package com.nibo.companion
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -23,6 +24,7 @@ import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.core.app.NotificationCompat
 import kotlin.math.abs
 
@@ -37,6 +39,7 @@ class FloatingNiboService : Service() {
     private var rootContainer: LinearLayout? = null
     private var expandedPanel: LinearLayout? = null
     private var layoutParams: WindowManager.LayoutParams? = null
+    private var idleAnimator: ValueAnimator? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -173,6 +176,8 @@ class FloatingNiboService : Service() {
                     touchStartX = event.rawX
                     touchStartY = event.rawY
                     moved = false
+                    stopIdleMotion()
+                    container.translationY = 0f
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -193,6 +198,7 @@ class FloatingNiboService : Service() {
                 }
                 MotionEvent.ACTION_UP -> {
                     if (!moved) setExpanded(panel.visibility != View.VISIBLE)
+                    startIdleMotion(container)
                     true
                 }
                 else -> false
@@ -203,9 +209,29 @@ class FloatingNiboService : Service() {
             wm.addView(container, params)
             rootContainer = container
             expandedPanel = panel
+            startIdleMotion(container)
         } catch (_: Exception) {
             stopSelf()
         }
+    }
+
+    /** Gentle idle bob: pauses while the user touches/drags the companion. */
+    private fun startIdleMotion(target: View) {
+        if (idleAnimator?.isRunning == true || target.windowToken == null) return
+        idleAnimator = ValueAnimator.ofFloat(0f, -dp(5).toFloat(), 0f).apply {
+            duration = 1900L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener { animator ->
+                if (target.windowToken != null) target.translationY = animator.animatedValue as Float
+            }
+            start()
+        }
+    }
+
+    private fun stopIdleMotion() {
+        idleAnimator?.cancel()
+        idleAnimator = null
     }
 
     private fun setExpanded(expanded: Boolean) {
@@ -326,6 +352,8 @@ class FloatingNiboService : Service() {
     ).toInt()
 
     override fun onDestroy() {
+        stopIdleMotion()
+        rootContainer?.translationY = 0f
         isRunning = false
         rootContainer?.let { view ->
             try {

@@ -157,7 +157,7 @@ export function ChatVoiceScreen({
     if (serverStatus?.ttsConfigured) {
       try {
         const token = await getIdTokenOrNull();
-        const res = await fetch(apiUrl('/api/tts', {
+        const res = await fetch(apiUrl('/api/tts'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

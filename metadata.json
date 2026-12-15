@@ -1,0 +1,6 @@
+{
+  "name": "NIBO",
+  "description": "Your Little World. Your Best Companion. An interactive 3D AI companion with voice conversation, multilingual support, five mini-games, customization studio, and Android floating companion module.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

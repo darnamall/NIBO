@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NIBO</string>
+    <string name="app_slogan">Ton petit monde. Ton meilleur compagnon.</string>
+
+    <string name="floating_channel_name">NIBO Flottant</string>
+    <string name="floating_channel_desc">Garde ton petit robot compagnon au-dessus des autres applications lorsqu’il est activé.</string>
+    <string name="floating_notification_title">NIBO flotte</string>
+    <string name="floating_notification_text">Appuie pour revenir à NIBO ou utilise les commandes rapides.</string>
+    <string name="floating_action_talk">Parler</string>
+    <string name="floating_action_hide">Masquer</string>
+
+    <string name="mic_permission_title">Microphone pour le mode vocal</string>
+    <string name="mic_permission_message">NIBO a besoin du microphone uniquement lorsque tu lui parles.</string>
+    <string name="overlay_permission_title">Afficher au-dessus des applications</string>
+    <string name="overlay_permission_message">Autorise NIBO à s’afficher au-dessus des autres applications pour activer la bulle flottante.</string>
+    <string name="notification_permission_title">Notifications du compagnon</string>
+    <string name="notification_permission_message">Android exige une notification tant que NIBO Flottant est actif.</string>
+
+    <string name="action_allow">Continuer</string>
+    <string name="action_not_now">Plus tard</string>
+    <string name="action_open_settings">Ouvrir les paramètres</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="offline_title">NIBO ne peut pas joindre le serveur</string>
+    <string name="offline_message">Vérifie ta connexion Internet et appuie sur Réessayer.</string>
+    <string name="floating_permission_needed">Active d’abord l’autorisation « Afficher au-dessus des applications ».</string>
+    <string name="floating_started">NIBO Flottant est maintenant actif.</string>
+    <string name="floating_stopped">NIBO Flottant masqué.</string>
+</resources>

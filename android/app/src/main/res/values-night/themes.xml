@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Nibo" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/nibo_cyan_glow</item>
+        <item name="colorPrimaryVariant">@color/nibo_navy</item>
+        <item name="colorSecondary">@color/nibo_purple</item>
+        <item name="android:colorBackground">@color/nibo_navy</item>
+        <item name="android:statusBarColor">@color/nibo_navy</item>
+        <item name="android:navigationBarColor">@color/nibo_navy</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.Nibo.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/nibo_navy</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_nibo_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Nibo</item>
+    </style>
+</resources>

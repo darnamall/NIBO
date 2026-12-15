@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account, NIBO companion settings, progression, room and character customization, and subscription tier.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "niboNickname": { "type": "string", "maxLength": 40 },
+        "language": { "type": "string", "enum": ["en", "ar", "aeb", "fr"] },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "personality": { "type": "string", "enum": ["playful", "calm", "curious", "coach"] },
+        "voiceId": { "type": "string", "maxLength": 120 },
+        "voiceRate": { "type": "number" },
+        "voiceEnabled": { "type": "boolean" },
+        "memoryEnabled": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "interests": { "type": "array" },
+        "xp": { "type": "number" },
+        "userLevel": { "type": "number" },
+        "niboLevel": { "type": "number" },
+        "totalInteractions": { "type": "number" },
+        "equippedBodyColor": { "type": "string", "maxLength": 20 },
+        "equippedAccentColor": { "type": "string", "maxLength": 20 },
+        "equippedHat": { "type": "string", "maxLength": 40 },
+        "equippedGlasses": { "type": "string", "maxLength": 40 },
+        "equippedAccessory": { "type": "string", "maxLength": 40 },
+        "equippedOutfit": { "type": "string", "maxLength": 40 },
+        "activeRoom": { "type": "string", "enum": ["cozy", "futuristic", "space", "dream", "gaming"] },
+        "roomLighting": { "type": "string", "enum": ["warm", "cool", "twilight", "studio"] },
+        "roomFurniture": { "type": "array" },
+        "dailyChallengeDate": { "type": "string", "maxLength": 20 },
+        "dailyChallengeDone": { "type": "boolean" },
+        "subscriptionTier": { "type": "string", "enum": ["free", "plus", "creator"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "niboNickname",
+        "language",
+        "theme",
+        "personality",
+        "voiceRate",
+        "voiceEnabled",
+        "memoryEnabled",
+        "notificationsEnabled",
+        "onboardingCompleted",
+        "xp",
+        "userLevel",
+        "niboLevel",
+        "totalInteractions",
+        "activeRoom",
+        "roomLighting",
+        "subscriptionTier",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Explicitly user-approved personal note stored for NIBO context.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "value": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "category": { "type": "string", "enum": ["name", "interest", "game", "language", "preference", "note"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "label", "value", "category", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Saved conversation message between the user and NIBO.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "emotion": { "type": "string", "maxLength": 32 },
+        "language": { "type": "string", "enum": ["en", "ar", "aeb", "fr"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "role", "text", "emotion", "language", "createdAt"]
+    },
+    "GameScore": {
+      "title": "GameScore",
+      "description": "Recorded mini-game play session result and XP earned.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameId": { "type": "string", "enum": ["rps", "memory", "guess_word", "reaction", "rhythm"] },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "score": { "type": "number" },
+        "xpEarned": { "type": "number" },
+        "outcome": { "type": "string", "enum": ["win", "loss", "draw", "complete"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "gameId", "difficulty", "score", "xpEarned", "outcome", "createdAt"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Unlocked companion achievement badge.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "badgeId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "xpEarned": { "type": "number" },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "badgeId", "title", "xpEarned", "unlockedAt"]
+    },
+    "OwnedItem": {
+      "title": "OwnedItem",
+      "description": "Cosmetic or room item confirmed owned by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemType": { "type": "string", "enum": ["hat", "glasses", "accessory", "outfit", "color", "room", "furniture"] },
+        "priceTier": { "type": "string", "enum": ["free", "plus", "creator"] },
+        "acquiredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "itemId", "itemType", "priceTier", "acquiredAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Admin-managed system announcement visible to signed-in users.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "active", "createdBy", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application settings managed by administrators.",
+      "type": "object",
+      "properties": {
+        "defaultModel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "enabledLanguages": { "type": "array" },
+        "gamesEnabled": { "type": "boolean" },
+        "voiceEnabled": { "type": "boolean" },
+        "plusPriceUsd": { "type": "number" },
+        "creatorPriceUsd": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultModel", "enabledLanguages", "gamesEnabled", "voiceEnabled", "plusPriceUsd", "creatorPriceUsd", "updatedAt"]
+    },
+    "UsageLog": {
+      "title": "UsageLog",
+      "description": "Safe error and feature usage telemetry without secrets.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["ai_chat", "voice_turn", "game_complete", "client_error"] },
+        "detail": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "eventType", "detail", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Protected administrator role membership document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, settings, customization, and progression."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "User-approved explicit memories."
+    },
+    "/users/{userId}/conversations/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "User conversation history with NIBO."
+    },
+    "/users/{userId}/gameScores/{scoreId}": {
+      "schema": { "$ref": "#/entities/GameScore" },
+      "description": "Playable mini-game scores and XP awards."
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/Achievement" },
+      "description": "Unlocked user achievement badges."
+    },
+    "/users/{userId}/ownedItems/{itemId}": {
+      "schema": { "$ref": "#/entities/OwnedItem" },
+      "description": "Confirmed owned cosmetic and room items."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "System-wide announcements created by administrators."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Runtime feature flags and pricing config managed by administrators."
+    },
+    "/usageLogs/{logId}": {
+      "schema": { "$ref": "#/entities/UsageLog" },
+      "description": "Owner-scoped usage and error logs readable by admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Administrator membership records (client writes blocked)."
+    }
+  }
+}

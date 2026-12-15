@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NIBO</string>
+    <string name="app_slogan">عالمك الصغير، ورفيقك الأقرب.</string>
+
+    <string name="floating_channel_name">نيبو العائم</string>
+    <string name="floating_channel_desc">يبقي رفيقك الروبوت عائماً فوق التطبيقات الأخرى عند التفعيل.</string>
+    <string name="floating_notification_title">نيبو عائم الآن</string>
+    <string name="floating_notification_text">اضغط للعودة إلى نيبو أو استخدم أزرار التحكم السريعة.</string>
+    <string name="floating_action_talk">تحدّث</string>
+    <string name="floating_action_hide">إخفاء</string>
+
+    <string name="mic_permission_title">الميكروفون للدردشة الصوتية</string>
+    <string name="mic_permission_message">يحتاج نيبو إلى الميكروفون فقط عندما تتحدث معه للرد عليك بأمان.</string>
+    <string name="overlay_permission_title">العرض فوق التطبيقات الأخرى</string>
+    <string name="overlay_permission_message">اسمح لنيبو بالظهور فوق التطبيقات الأخرى لإظهار فقاعة نيبو العائم. يمكنك إيقافها في أي وقت.</string>
+    <string name="notification_permission_title">إشعارات الرفيق</string>
+    <string name="notification_permission_message">يتطلب أندرويد إشعاراً ظاهراً أثناء عمل نيبو العائم في الخلفية.</string>
+
+    <string name="action_allow">متابعة</string>
+    <string name="action_not_now">ليس الآن</string>
+    <string name="action_open_settings">فتح الإعدادات</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="offline_title">تعذّر اتصال نيبو بالخادم</string>
+    <string name="offline_message">تحقّق من اتصال الإنترنت ثم اضغط إعادة المحاولة لإيقاظ نيبو.</string>
+    <string name="floating_permission_needed">يرجى تفعيل صلاحية العرض فوق التطبيقات الأخرى أولاً.</string>
+    <string name="floating_started">نيبو العائم مفعّل الآن.</string>
+    <string name="floating_stopped">تم إخفاء نيبو العائم.</string>
+</resources>

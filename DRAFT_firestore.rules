@@ -1,0 +1,385 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'mmzhoussem@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidOptionalStringList(data, key, maxItems) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxItems &&
+        (data[key].size() == 0 || (data[key][0] is string && data[key][0].size() <= 60))
+      );
+    }
+
+    function hasParentUser(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.uid is string && data.uid == userId &&
+        isValidId(data.uid) &&
+        isValidString(data.displayName, 1, 80) &&
+        isValidString(data.email, 0, 160) &&
+        isValidString(data.niboNickname, 1, 40) &&
+        data.language in ['en', 'ar', 'aeb', 'fr'] &&
+        data.theme in ['light', 'dark'] &&
+        data.personality in ['playful', 'calm', 'curious', 'coach'] &&
+        isValidOptionalString(data, 'voiceId', 120) &&
+        data.voiceRate is number && data.voiceRate >= 0.5 && data.voiceRate <= 2.0 &&
+        data.voiceEnabled is bool &&
+        data.memoryEnabled is bool &&
+        data.notificationsEnabled is bool &&
+        data.onboardingCompleted is bool &&
+        isValidOptionalStringList(data, 'interests', 12) &&
+        data.xp is number && data.xp >= 0 && data.xp <= 10000000 &&
+        data.userLevel is number && data.userLevel >= 1 && data.userLevel <= 500 &&
+        data.niboLevel is number && data.niboLevel >= 1 && data.niboLevel <= 500 &&
+        data.totalInteractions is number && data.totalInteractions >= 0 && data.totalInteractions <= 10000000 &&
+        isValidOptionalString(data, 'equippedBodyColor', 20) &&
+        isValidOptionalString(data, 'equippedAccentColor', 20) &&
+        isValidOptionalString(data, 'equippedHat', 40) &&
+        isValidOptionalString(data, 'equippedGlasses', 40) &&
+        isValidOptionalString(data, 'equippedAccessory', 40) &&
+        isValidOptionalString(data, 'equippedOutfit', 40) &&
+        data.activeRoom in ['cozy', 'futuristic', 'space', 'dream', 'gaming'] &&
+        data.roomLighting in ['warm', 'cool', 'twilight', 'studio'] &&
+        isValidOptionalStringList(data, 'roomFurniture', 16) &&
+        isValidOptionalString(data, 'dailyChallengeDate', 20) &&
+        (!('dailyChallengeDone' in data) || data.dailyChallengeDone is bool) &&
+        data.subscriptionTier in ['free', 'plus', 'creator'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemoryItem(data, userId) {
+      return data.ownerId is string && data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        isValidString(data.label, 1, 80) &&
+        isValidString(data.value, 1, 300) &&
+        data.category in ['name', 'interest', 'game', 'language', 'preference', 'note'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.ownerId is string && data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        data.role in ['user', 'assistant'] &&
+        isValidString(data.text, 1, 4000) &&
+        isValidString(data.emotion, 1, 32) &&
+        data.language in ['en', 'ar', 'aeb', 'fr'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidGameScore(data, userId) {
+      return data.ownerId is string && data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        data.gameId in ['rps', 'memory', 'guess_word', 'reaction', 'rhythm'] &&
+        data.difficulty in ['easy', 'medium', 'hard'] &&
+        data.score is number && data.score >= 0 && data.score <= 100000 &&
+        data.xpEarned is number && data.xpEarned >= 0 && data.xpEarned <= 500 &&
+        data.outcome in ['win', 'loss', 'draw', 'complete'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAchievement(data, userId) {
+      return data.ownerId is string && data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        isValidId(data.badgeId) &&
+        data.badgeId.size() <= 64 &&
+        isValidString(data.title, 1, 80) &&
+        data.xpEarned is number && data.xpEarned >= 0 && data.xpEarned <= 500 &&
+        data.unlockedAt is timestamp;
+    }
+
+    function isValidOwnedItem(data, userId) {
+      return data.ownerId is string && data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        isValidId(data.itemId) &&
+        data.itemId.size() <= 64 &&
+        data.itemType in ['hat', 'glasses', 'accessory', 'outfit', 'color', 'room', 'furniture'] &&
+        data.priceTier in ['free', 'plus', 'creator'] &&
+        data.acquiredAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return isValidString(data.title, 1, 120) &&
+        isValidString(data.body, 1, 600) &&
+        data.active is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAppConfig(data) {
+      return isValidString(data.defaultModel, 1, 80) &&
+        data.enabledLanguages is list && data.enabledLanguages.size() <= 16 &&
+        (data.enabledLanguages.size() == 0 || data.enabledLanguages[0] is string) &&
+        data.gamesEnabled is bool &&
+        data.voiceEnabled is bool &&
+        data.plusPriceUsd is number && data.plusPriceUsd >= 0 && data.plusPriceUsd <= 500 &&
+        data.creatorPriceUsd is number && data.creatorPriceUsd >= 0 && data.creatorPriceUsd <= 1000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUsageLog(data, authUid) {
+      return data.ownerId is string && data.ownerId == authUid &&
+        isValidId(data.ownerId) &&
+        data.eventType in ['ai_chat', 'voice_turn', 'game_complete', 'client_error'] &&
+        isValidString(data.detail, 0, 240) &&
+        data.createdAt is timestamp;
+    }
+
+    // Users collection (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isVerifiedUser() &&
+        incoming().keys().hasAll([
+          'uid', 'displayName', 'email', 'niboNickname', 'language', 'theme',
+          'personality', 'voiceRate', 'voiceEnabled', 'memoryEnabled',
+          'notificationsEnabled', 'onboardingCompleted', 'xp', 'userLevel',
+          'niboLevel', 'totalInteractions', 'activeRoom', 'roomLighting',
+          'subscriptionTier', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'uid', 'displayName', 'email', 'niboNickname', 'language', 'theme',
+          'personality', 'voiceId', 'voiceRate', 'voiceEnabled', 'memoryEnabled',
+          'notificationsEnabled', 'onboardingCompleted', 'interests', 'xp',
+          'userLevel', 'niboLevel', 'totalInteractions', 'equippedBodyColor',
+          'equippedAccentColor', 'equippedHat', 'equippedGlasses',
+          'equippedAccessory', 'equippedOutfit', 'activeRoom', 'roomLighting',
+          'roomFurniture', 'dailyChallengeDate', 'dailyChallengeDone',
+          'subscriptionTier', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().subscriptionTier == 'free' &&
+        incoming().xp <= 100 &&
+        incoming().userLevel == 1 &&
+        incoming().niboLevel == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().subscriptionTier == existing().subscriptionTier && (
+              // Action: Update preferences & onboarding
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'displayName', 'niboNickname', 'language', 'theme', 'personality',
+                'voiceId', 'voiceRate', 'voiceEnabled', 'memoryEnabled',
+                'notificationsEnabled', 'onboardingCompleted', 'interests', 'updatedAt'
+              ]) ||
+              // Action: Update customization & room
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'equippedBodyColor', 'equippedAccentColor', 'equippedHat',
+                'equippedGlasses', 'equippedAccessory', 'equippedOutfit',
+                'activeRoom', 'roomLighting', 'roomFurniture', 'updatedAt'
+              ]) ||
+              // Action: Record progression & daily challenge
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'xp', 'userLevel', 'niboLevel', 'totalInteractions',
+                  'dailyChallengeDate', 'dailyChallengeDone', 'updatedAt'
+                ]) &&
+                incoming().xp >= existing().xp &&
+                incoming().xp <= existing().xp + 500
+              )
+            )
+          )
+        );
+
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Explicit User Memories
+      match /memories/{memoryId} {
+        allow get: if isValidId(userId) && isValidId(memoryId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.ownerId == request.auth.uid) || isAdmin();
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) && isValidId(memoryId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll(['ownerId', 'label', 'value', 'category', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['ownerId', 'label', 'value', 'category', 'createdAt', 'updatedAt']) &&
+          isValidMemoryItem(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          hasParentUser(userId);
+        allow update: if isVerifiedUser() &&
+          isValidId(userId) && isValidId(memoryId) &&
+          isOwner(userId) &&
+          isValidMemoryItem(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['label', 'value', 'category', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(memoryId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Conversations
+      match /conversations/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.ownerId == request.auth.uid) || isAdmin();
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) && isValidId(messageId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll(['ownerId', 'role', 'text', 'emotion', 'language', 'createdAt']) &&
+          incoming().keys().hasOnly(['ownerId', 'role', 'text', 'emotion', 'language', 'createdAt']) &&
+          isValidChatMessage(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          hasParentUser(userId);
+        allow delete: if isValidId(userId) && isValidId(messageId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Game Scores
+      match /gameScores/{scoreId} {
+        allow get: if isValidId(userId) && isValidId(scoreId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.ownerId == request.auth.uid) || isAdmin();
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) && isValidId(scoreId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll(['ownerId', 'gameId', 'difficulty', 'score', 'xpEarned', 'outcome', 'createdAt']) &&
+          incoming().keys().hasOnly(['ownerId', 'gameId', 'difficulty', 'score', 'xpEarned', 'outcome', 'createdAt']) &&
+          isValidGameScore(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          hasParentUser(userId);
+        allow delete: if isValidId(userId) && isValidId(scoreId) && isAdmin();
+      }
+
+      // Achievements
+      match /achievements/{achievementId} {
+        allow get: if isValidId(userId) && isValidId(achievementId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.ownerId == request.auth.uid) || isAdmin();
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) && isValidId(achievementId) &&
+          isOwner(userId) &&
+          incoming().keys().hasAll(['ownerId', 'badgeId', 'title', 'xpEarned', 'unlockedAt']) &&
+          incoming().keys().hasOnly(['ownerId', 'badgeId', 'title', 'xpEarned', 'unlockedAt']) &&
+          isValidAchievement(incoming(), userId) &&
+          incoming().unlockedAt == request.time &&
+          hasParentUser(userId);
+        allow delete: if isValidId(userId) && isValidId(achievementId) && isAdmin();
+      }
+
+      // Owned Cosmetics & Room Items (free items self-claimable; paid items admin-only)
+      match /ownedItems/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && (isOwner(userId) || isAdmin());
+        allow list: if (isOwner(userId) && resource.data.ownerId == request.auth.uid) || isAdmin();
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) && isValidId(itemId) &&
+          incoming().keys().hasAll(['ownerId', 'itemId', 'itemType', 'priceTier', 'acquiredAt']) &&
+          incoming().keys().hasOnly(['ownerId', 'itemId', 'itemType', 'priceTier', 'acquiredAt']) &&
+          isValidOwnedItem(incoming(), userId) &&
+          incoming().acquiredAt == request.time &&
+          (isAdmin() || (isOwner(userId) && incoming().priceTier == 'free' && hasParentUser(userId)));
+        allow delete: if isValidId(userId) && isValidId(itemId) && isAdmin();
+      }
+    }
+
+    // System Announcements
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && isSignedIn();
+      allow list: if isSignedIn() && (resource.data.active == true || isAdmin());
+      allow create: if isAdmin() &&
+        isValidId(announcementId) &&
+        incoming().keys().hasAll(['title', 'body', 'active', 'createdBy', 'createdAt']) &&
+        incoming().keys().hasOnly(['title', 'body', 'active', 'createdBy', 'createdAt']) &&
+        isValidAnnouncement(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(announcementId) &&
+        isValidAnnouncement(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'active']);
+      allow delete: if isAdmin() && isValidId(announcementId);
+    }
+
+    // App Configuration
+    match /appConfig/{configId} {
+      allow get: if isValidId(configId) && isSignedIn();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        isValidId(configId) &&
+        incoming().keys().hasAll(['defaultModel', 'enabledLanguages', 'gamesEnabled', 'voiceEnabled', 'plusPriceUsd', 'creatorPriceUsd', 'updatedAt']) &&
+        incoming().keys().hasOnly(['defaultModel', 'enabledLanguages', 'gamesEnabled', 'voiceEnabled', 'plusPriceUsd', 'creatorPriceUsd', 'updatedAt']) &&
+        isValidAppConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Usage & Error Logs
+    match /usageLogs/{logId} {
+      allow get: if isValidId(logId) && (isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(logId) &&
+        incoming().keys().hasAll(['ownerId', 'eventType', 'detail', 'createdAt']) &&
+        incoming().keys().hasOnly(['ownerId', 'eventType', 'detail', 'createdAt']) &&
+        isValidUsageLog(incoming(), request.auth.uid) &&
+        incoming().createdAt == request.time;
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+
+    // Admin Membership Registry (client writes forbidden)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}

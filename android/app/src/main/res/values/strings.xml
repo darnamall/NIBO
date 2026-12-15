@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NIBO</string>
+    <string name="app_slogan">Your Little World. Your Best Companion.</string>
+
+    <!-- Foreground notification -->
+    <string name="floating_channel_name">Floating NIBO</string>
+    <string name="floating_channel_desc">Keeps your little robot companion floating over other apps when enabled.</string>
+    <string name="floating_notification_title">NIBO is floating</string>
+    <string name="floating_notification_text">Tap to return to NIBO or use the quick bubble controls.</string>
+    <string name="floating_action_talk">Talk</string>
+    <string name="floating_action_hide">Hide</string>
+
+    <!-- Permission rationales -->
+    <string name="mic_permission_title">Microphone for Voice Chat</string>
+    <string name="mic_permission_message">NIBO needs microphone access only when you speak to him. Audio is processed securely to reply to you.</string>
+    <string name="overlay_permission_title">Display Over Other Apps</string>
+    <string name="overlay_permission_message">Allow NIBO to draw over other apps so your Floating NIBO bubble can stay on screen. You can turn this off anytime.</string>
+    <string name="notification_permission_title">Companion Notifications</string>
+    <string name="notification_permission_message">Android requires a notification whenever Floating NIBO is active in the background.</string>
+
+    <!-- Actions & errors -->
+    <string name="action_allow">Continue</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_open_settings">Open Settings</string>
+    <string name="action_retry">Retry</string>
+    <string name="offline_title">NIBO cannot reach the server</string>
+    <string name="offline_message">Check your internet connection and tap Retry to wake NIBO up.</string>
+    <string name="floating_permission_needed">Please enable "Display over other apps" for NIBO first.</string>
+    <string name="floating_started">Floating NIBO is now active.</string>
+    <string name="floating_stopped">Floating NIBO hidden.</string>
+</resources>

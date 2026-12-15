@@ -41,6 +41,16 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install frontend dependencies and build bundled NIBO UI
+        run: |
+          bun install --frozen-lockfile
+          VITE_API_BASE_URL=https://ais-pre-pkna7jcfipeprnbpa7ae7y-623278137648.europe-west2.run.app bun run build
+          mkdir -p android/app/src/main/assets/nibo-web
+          cp -R dist/. android/app/src/main/assets/nibo-web/
+
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:

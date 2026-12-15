@@ -118,7 +118,6 @@ class FloatingNiboService : Service() {
             elevation = dp(8).toFloat()
         }
 
-        // Expanded companion card: shown only after the user taps the robot.
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
@@ -139,29 +138,17 @@ class FloatingNiboService : Service() {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setPadding(0, dp(6), 0, dp(12))
         })
-
         panel.addView(createPanelAction(
-            getString(R.string.floating_action_talk),
-            "#22D3EE",
-            "#0B1220"
+            getString(R.string.floating_action_talk), "#22D3EE", "#0B1220"
         ) { openMainApp(openVoice = true) })
-
         panel.addView(createPanelAction(
-            getString(R.string.floating_action_open_chat),
-            "#26364D",
-            "#F7F9FC"
+            getString(R.string.floating_action_open_chat), "#26364D", "#F7F9FC"
         ) { openMainApp(openVoice = false) })
-
         panel.addView(createPanelAction(
-            getString(R.string.floating_action_collapse),
-            "#26364D",
-            "#CBD5E1"
+            getString(R.string.floating_action_collapse), "#26364D", "#CBD5E1"
         ) { setExpanded(false) })
-
         panel.addView(createPanelAction(
-            getString(R.string.floating_action_hide),
-            "#3A2430",
-            "#FDA4AF"
+            getString(R.string.floating_action_hide), "#3A2430", "#FDA4AF"
         ) { stopSelf() })
 
         val panelParams = LinearLayout.LayoutParams(dp(224), LinearLayout.LayoutParams.WRAP_CONTENT)
@@ -249,11 +236,10 @@ class FloatingNiboService : Service() {
         isClickable = true
         isFocusable = true
         setOnClickListener { onClick() }
-        val lp = LinearLayout.LayoutParams(
+        layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(6) }
-        layoutParams = lp
     }
 
     private fun getScreenBounds(wm: WindowManager, itemSize: Int): Pair<Int, Int> {
@@ -292,7 +278,7 @@ class FloatingNiboService : Service() {
                 description = getString(R.string.floating_channel_desc)
                 setShowBadge(false)
             }
-            getSystemService(NotificationManager::class.java)?.createNotificationChannel(this)
+            getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
         }
     }
 

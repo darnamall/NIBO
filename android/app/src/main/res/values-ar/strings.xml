@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NIBO</string>
+    <string name="accessibility_service_name">التحكم في الهاتف عبر نيبو</string>
+    <string name="accessibility_service_description">يسمح لنيبو بتنفيذ الأوامر التي تطلبها صراحةً، مثل فتح تطبيقات محددة والتمرير والرجوع والضغط على عنصر ظاهر بالاسم. لا يراقب الشاشة أو يسجلها.</string>
+    <string name="accessibility_enabled">التحكم في الهاتف عبر نيبو جاهز.</string>
+    <string name="accessibility_not_enabled">فعّل خدمة التحكم في الهاتف عبر نيبو من إعدادات تسهيلات الاستخدام أولاً.</string>
+    <string name="device_command_failed">تعذّر تنفيذ هذا الأمر. تحقق من ظهور التطبيق أو العنصر المطلوب.</string>
     <string name="app_slogan">عالمك الصغير، ورفيقك الأقرب.</string>
     <string name="floating_channel_name">نيبو العائم</string>
     <string name="floating_channel_desc">يبقي رفيقك الروبوت عائماً فوق التطبيقات الأخرى عند التفعيل.</string>

@@ -1,3 +1,4 @@
+import { apiUrl } from '../lib/api';
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -156,7 +157,7 @@ export function ChatVoiceScreen({
     if (serverStatus?.ttsConfigured) {
       try {
         const token = await getIdTokenOrNull();
-        const res = await fetch('/api/tts', {
+        const res = await fetch(apiUrl('/api/tts', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -247,7 +248,7 @@ export function ChatVoiceScreen({
         return;
       }
       const token = await getIdTokenOrNull();
-      const res = await fetch('/api/chat', {
+      const res = await fetch(apiUrl('/api/chat', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

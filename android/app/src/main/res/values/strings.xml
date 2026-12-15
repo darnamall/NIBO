@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NIBO</string>
+    <string name="accessibility_service_name">NIBO device control</string>
+    <string name="accessibility_service_description">Allows NIBO to carry out commands you explicitly give, such as opening supported apps, scrolling, going back, or tapping a named visible control. It does not monitor or record your screen.</string>
+    <string name="accessibility_enabled">NIBO device control is ready.</string>
+    <string name="accessibility_not_enabled">Enable NIBO device control in Accessibility settings first.</string>
+    <string name="device_command_failed">I could not complete that action. Check that the app or control is available.</string>
     <string name="app_slogan">Your Little World. Your Best Companion.</string>
     <string name="floating_channel_name">Floating NIBO</string>
     <string name="floating_channel_desc">Keeps your little robot companion floating over other apps when enabled.</string>

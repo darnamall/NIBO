@@ -539,7 +539,7 @@ class MainActivity : AppCompatActivity() {
             val safe = command.trim().take(100)
             val allowed = safe == "back" || safe == "home" || safe == "scroll_down" || safe == "scroll_up" ||
                 safe.matches(Regex("open_app:(whatsapp|youtube|chrome|instagram|facebook|settings)")) ||
-                safe.matches(Regex("tap_text:[^\\\\r\\\\n]{1,80}"))
+                safe.startsWith("tap_text:") && safe.length in 10..89 && !safe.contains('\n') && !safe.contains('\r')
             if (!allowed) return false
             runOnUiThread {
                 if (!isTrustedOrigin(webView.url)) return@runOnUiThread

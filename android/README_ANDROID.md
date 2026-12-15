@@ -31,10 +31,19 @@ The overlay requires the user to explicitly grant Android's **Display over other
 ## Included native files
 
 - `MainActivity.kt`: WebView host, hardened HTTPS handling, permission prompts, voice deep-link event, and origin-checked JavaScript bridge.
-- `FloatingNiboService.kt`: draggable robot bubble and expandable native companion panel.
-- `AndroidManifest.xml`: overlay and foreground-service declarations.
+- `FloatingNiboService.kt`: draggable robot bubble, gentle idle bob, and expandable native companion panel.
+- `NiboAccessibilityService.kt`: optional, user-enabled command executor for a small allowlist of app launches, Back/Home, scrolling, and tapping visible non-sensitive labels.
+- `res/xml/nibo_accessibility_service.xml`: Android Accessibility service declaration.
+- `AndroidManifest.xml`: overlay, foreground-service, and protected accessibility-service declarations.
 - Localized strings: English, Arabic and French.
 - Launcher and splash assets.
+
+
+## Optional voice-controlled device actions
+
+The Android app includes an explicitly user-enabled Accessibility service. Open **Android & Floating NIBO Module → Enable Device Control**, then enable **NIBO device control** in Android Accessibility settings. NIBO currently recognizes direct commands in Arabic, English, and French for opening WhatsApp, YouTube, Instagram, Facebook, Chrome or Settings, going Back/Home, scrolling, and tapping a named visible non-sensitive control (for example, “اضغط على البحث”).
+
+The service does not continuously inspect or record the screen. It receives only commands initiated from the trusted NIBO app. Taps on labels associated with sending, deleting, buying, paying, confirming or transferring are blocked. Text entry and sending messages are not implemented in this first control pass; do not assume those actions are available yet. Availability of app launches depends on the app being installed, and screen labels vary by app and language.
 
 ## Build locally with Android Studio
 
@@ -85,6 +94,8 @@ gradle :app:bundleRelease
 - Return to another app: only the small NIBO robot should remain visible.
 - Drag the robot, tap it to expand the panel, test Talk and Open chat, collapse it, and Hide it.
 - Confirm the microphone is requested only after choosing Talk.
+- Enable NIBO device control manually in Android Accessibility settings, then test supported commands.
+- Verify sensitive labels such as Send/Delete/Buy/Pay cannot be tapped through NIBO.
 - Test on Android 8 through a recent Android version where possible.
 
 ## Remaining external setup

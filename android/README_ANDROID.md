@@ -1,139 +1,95 @@
 # NIBO Android Studio Project
 
-> **Build Status Disclosure**  
-> This sandbox environment does **not** include Java/JDK, Gradle, Android SDK, `adb`, or an Android emulator. **No APK or AAB binary has been compiled here.**  
-> Everything below is a complete, ready-to-compile Gradle Kotlin DSL Android Studio project with generated NIBO icons, splash screen, localized resources, network security policies, runtime permission flows, and the native `FloatingNiboService` overlay.
+> **Build status:** The source project is prepared, but no APK/AAB has been compiled or tested on a physical device yet. Use the Android Studio steps or the GitHub Actions workflow below to produce a debug APK.
 
----
-
-## Project Specifications
+## Project specifications
 
 | Setting | Value |
 | --- | --- |
 | Application ID | `com.nibo.companion` (debug suffix: `.debug`) |
-| App Name | `NIBO` |
-| Version | `1.0.0` (`versionCode = 1`) |
+| App name | `NIBO` |
+| Version | `1.0.0` |
 | Android Gradle Plugin | `8.7.2` |
 | Kotlin | `2.0.21` |
-| Gradle Wrapper Target | `8.9` |
-| `compileSdk` / `targetSdk` | `35` (Android 15) |
-| `minSdk` | `26` (Android 8.0) |
-| Default `NIBO_APP_URL` | `https://ais-pre-pkna7jcfipeprnbpa7ae7y-623278137648.europe-west2.run.app` |
+| Gradle | `8.9` |
+| compileSdk / targetSdk | `35` |
+| minSdk | `26` |
 
----
+## Floating NIBO interaction
 
-## What Is Included
+The Android overlay is designed around the selected minimal interaction:
 
-- **Gradle Build System**: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, `app/build.gradle.kts`, `app/proguard-rules.pro`, `keystore.properties.example`.
-- **Native Kotlin Host**:
-  - `MainActivity.kt` — AndroidX `AppCompatActivity` + `installSplashScreen()`, hardened `WebView` (`MIXED_CONTENT_NEVER_ALLOW`, SSL errors strictly cancelled), Firebase Auth Google Sign-In popup support, `OnBackPressedCallback`, offline fallback screen with Retry, runtime `RECORD_AUDIO` and `POST_NOTIFICATIONS` prompts with rationale dialogs, and origin-checked `NiboAndroid` JS bridge.
-  - `FloatingNiboService.kt` — Draggable circular NIBO bubble (`TYPE_APPLICATION_OVERLAY`), clamped to screen bounds, quick action pill (**Talk** / **NIBO** / **Hide**), API 34+ `FOREGROUND_SERVICE_TYPE_SPECIAL_USE`, ongoing silent notification with custom monochrome vector icon.
-- **Generated Launcher & Splash Assets**:
-  - `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png`
-  - `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher_round.png`
-  - `mipmap-anydpi-v26/ic_launcher.xml` & `ic_launcher_round.xml`
-  - `drawable-nodpi/ic_nibo_foreground.png` (432×432 adaptive icon safe zone)
-  - `drawable-nodpi/ic_nibo_splash.png` (512×512 circular splash emblem)
-  - `drawable/ic_floating_notification.xml` (24dp monochrome vector icon)
-- **Localization & Themes**:
-  - `values/strings.xml` (English), `values-ar/strings.xml` (Arabic), `values-fr/strings.xml` (French)
-  - `values/colors.xml`, `values/themes.xml`, `values-night/themes.xml`
-- **Network Security**:
-  - Release (`src/main/res/xml/network_security_config.xml`): HTTPS-only (`cleartextTrafficPermitted="false"`).
-  - Debug (`src/debug/res/xml/network_security_config.xml`): Permits cleartext only for `localhost`, `127.0.0.1`, and `10.0.2.2`.
+1. When enabled, only the small circular NIBO robot is visible above other apps.
+2. Drag the robot to move it around the screen.
+3. Tap the robot once to expand the compact NIBO panel.
+4. The expanded panel offers **Talk** (opens NIBO voice chat), **Open chat**, **Collapse**, and **Hide**.
+5. **Collapse** returns to the single-robot bubble. **Hide** stops the foreground service and removes the overlay.
+6. The overlay does not secretly activate the microphone. Voice interaction happens in the main NIBO app after the user taps Talk and grants microphone permission if needed.
 
----
+The overlay requires the user to explicitly grant Android's **Display over other apps** permission. Android 13+ may also request notification permission for the foreground service notification.
 
-## 1. Prerequisites
+## Included native files
 
-Install on your development machine:
-- **Android Studio Ladybug (2024.2+)** (includes JDK 17)
-- **Android SDK Platform 35** & **Build Tools 35.0.0**
-- Optional CLI tools: `gradle` 8.9+ and `adb` (Android Platform Tools)
+- `MainActivity.kt`: WebView host, hardened HTTPS handling, permission prompts, voice deep-link event, and origin-checked JavaScript bridge.
+- `FloatingNiboService.kt`: draggable robot bubble and expandable native companion panel.
+- `AndroidManifest.xml`: overlay and foreground-service declarations.
+- Localized strings: English, Arabic and French.
+- Launcher and splash assets.
 
-> Note: A binary `gradle-wrapper.jar` is not committed in this repo. Opening `/android` in Android Studio automatically downloads Gradle 8.9 using `gradle/wrapper/gradle-wrapper.properties`. To generate CLI wrapper scripts locally, run `gradle wrapper` inside `/android`.
+## Build locally with Android Studio
 
----
+1. Install Android Studio with JDK 17.
+2. Install Android SDK Platform 35 and Build Tools 35.0.0.
+3. Open the repository's `android/` directory in Android Studio.
+4. Wait for Gradle sync.
+5. Choose **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 
-## 2. Configure Your Live NIBO Server URL
+Expected debug APK:
+`android/app/build/outputs/apk/debug/app-debug.apk`
 
-The Android app loads the full-stack NIBO web application (which serves Gemini AI, TTS, and Firebase integration securely from the backend).
+The project does not commit the binary Gradle wrapper JAR. Android Studio can import the Gradle project; alternatively install Gradle 8.9 and run these commands from `android/`:
 
-Default URL in `android/app/build.gradle.kts`:
-```
-https://ais-pre-pkna7jcfipeprnbpa7ae7y-623278137648.europe-west2.run.app
-```
-
-To point to a custom production URL without editing Gradle files, pass `-PNIBO_APP_URL`:
 ```bash
-./gradlew assembleRelease -PNIBO_APP_URL=https://your-nibo-domain.example
+gradle :app:assembleDebug
+gradle :app:bundleRelease
 ```
 
----
+## Build with GitHub Actions
 
-## 3. Build a Debug APK
+A workflow is included at `.github/workflows/android-debug.yml`. Push this branch or open a pull request to run the Android debug build. If successful, download the `nibo-debug-apk` artifact from the workflow run.
 
-From Android Studio:
-1. **File → Open** → select the `/android` folder.
-2. Wait for Gradle Sync to complete.
-3. **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
-4. Output path:
-   ```
-   android/app/build/outputs/apk/debug/app-debug.apk
-   ```
+## Server URL
 
-Or from the command line (inside `/android` after running `gradle wrapper` or using Android Studio's Gradle):
+The app uses `NIBO_APP_URL` from `android/app/build.gradle.kts`. Set a production HTTPS URL when building:
+
 ```bash
-./gradlew assembleDebug
+gradle :app:assembleDebug -PNIBO_APP_URL=https://your-nibo-domain.example
 ```
 
----
+Do not place Gemini API keys or other private credentials in this Android project.
 
-## 4. Build a Signed Release APK & Google Play AAB
+## Release signing
 
-1. Create an upload keystore (keep it private, never commit it):
-   ```bash
-   keytool -genkey -v -keystore nibo-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias nibo
-   ```
-2. Copy `android/keystore.properties.example` to `android/keystore.properties` and fill in your paths and passwords.
-3. Build:
-   ```bash
-   # Release APK (direct install)
-   ./gradlew assembleRelease
-   # -> android/app/build/outputs/apk/release/app-release.apk
+For a signed release, create a private upload keystore and configure `android/keystore.properties` locally. Never commit the keystore or its passwords. Then run:
 
-   # Android App Bundle (Google Play Store)
-   ./gradlew bundleRelease
-   # -> android/app/build/outputs/bundle/release/app-release.aab
-   ```
-
----
-
-## 5. Install on an Android Phone
-
-Using `adb`:
 ```bash
-adb devices
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+gradle :app:assembleRelease
+gradle :app:bundleRelease
 ```
 
-Or copy `app-debug.apk` to your phone, tap it, and allow **Install unknown apps** for your file manager.
+## Physical-device test checklist
 
----
+- Install the debug APK.
+- Open NIBO and sign in or continue as guest.
+- In Profile, enable Floating NIBO and grant overlay permission.
+- Return to another app: only the small NIBO robot should remain visible.
+- Drag the robot, tap it to expand the panel, test Talk and Open chat, collapse it, and Hide it.
+- Confirm the microphone is requested only after choosing Talk.
+- Test on Android 8 through a recent Android version where possible.
 
-## 6. Verification Checklist on a Physical Device
+## Remaining external setup
 
-- **Splash & Icon**: Confirm NIBO circular emblem appears on launch and in the app launcher.
-- **Gemini AI Chat**: Send a message in Home / Chat and verify backend reply returns.
-- **Voice Chat & Microphone**: Tap Talk → verify native rationale dialog appears → grant `RECORD_AUDIO` → test speech input and audio output.
-- **Firebase Auth**: Sign in with Google → confirm popup dialog opens and closes cleanly back to NIBO.
-- **Floating NIBO Overlay**: Open **Profile → Android & Floating NIBO Module** → tap **Enable Floating NIBO** → grant **Display over other apps** in Android Settings → grant notification permission (Android 13+) → drag the floating bubble, tap **Talk** to return straight to Voice Chat, tap **Hide** to stop the service.
-- **Offline Fallback**: Enable Airplane Mode and reload → verify native offline screen with **Retry** button appears.
-
----
-
-## 7. Remaining External Configuration Needed
-
-1. **Signing Keystore**: Create `nibo-release.jks` and `android/keystore.properties` for release APK/AAB signing.
-2. **Firebase Auth Authorized Domains**: In Firebase Console → Authentication → Settings → Authorized domains, ensure your production HTTPS domain (matching `NIBO_APP_URL`) is listed. (If you ever migrate from WebView Firebase Auth to native Android Google Sign-In SDK, add `google-services.json` and your debug/release SHA-1 fingerprints in Firebase Console.)
-3. **Live Payment Provider**: Web subscriptions remain clearly marked as pending until a live billing provider (or Google Play Billing for Play Store builds) is configured.
+- Deploy the NIBO web app/backend to a stable HTTPS URL and set `NIBO_APP_URL` to that URL.
+- Confirm the production hostname is authorized in Firebase Authentication.
+- Configure real billing only when a payment provider is selected.
+- Generate and securely store a release signing keystore before distributing a release build.

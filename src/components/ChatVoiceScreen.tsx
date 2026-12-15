@@ -248,7 +248,7 @@ export function ChatVoiceScreen({
         return;
       }
       const token = await getIdTokenOrNull();
-      const res = await fetch(apiUrl('/api/chat', {
+      const res = await fetch(apiUrl('/api/chat'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

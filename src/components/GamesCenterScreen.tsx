@@ -494,7 +494,7 @@ function GuessWordGame({
   const askAiHint = async () => {
     setLoadingHint(true);
     try {
-      const res = await fetch(apiUrl('/api/word-clue', {
+      const res = await fetch(apiUrl('/api/word-clue'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ word: target.word, language, difficulty }),

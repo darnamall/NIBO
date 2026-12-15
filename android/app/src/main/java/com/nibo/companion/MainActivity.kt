@@ -28,6 +28,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.webkit.WebViewAssetLoader
 
 /**
  * MainActivity hosts the NIBO web application inside a hardened WebView
@@ -43,8 +44,14 @@ class MainActivity : AppCompatActivity() {
     private var pendingOpenVoice: Boolean = false
     private var startFloatingAfterNotificationPermission: Boolean = false
 
-    private val appUrl: String by lazy { BuildConfig.NIBO_APP_URL }
-    private val appHost: String by lazy { Uri.parse(appUrl).host.orEmpty() }
+    private val appUrl = "https://appassets.androidplatform.net/assets/nibo-web/index.html"
+    private val appHost = "appassets.androidplatform.net"
+    private val assetLoader: WebViewAssetLoader by lazy {
+        WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+    }
 
     private val requestMicPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -126,6 +133,14 @@ class MainActivity : AppCompatActivity() {
         target.addJavascriptInterface(NiboNativeBridge(), "NiboAndroid")
 
         target.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): android.webkit.WebResourceResponse? {
+                val requestUrl = request?.url ?: return null
+                return assetLoader.shouldInterceptRequest(requestUrl)
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
                 request: WebResourceRequest?
@@ -516,6 +531,40 @@ class MainActivity : AppCompatActivity() {
                     pushFloatingStateToWeb()
                 }
             }
+        }
+
+        @JavascriptInterface
+        fun openAccessibilitySettings() {
+            runOnUiThread {
+                if (isTrustedOrigin(webView.url)) {
+                    try {
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    } catch (_: ActivityNotFoundException) {
+                        toastRes(R.string.accessibility_not_enabled)
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun isDeviceControlEnabled(): Boolean = NiboAccessibilityService.isEnabled()
+
+        @JavascriptInterface
+        fun runDeviceCommand(command: String): Boolean {
+            val safe = command.trim().take(100)
+            val allowed = safe == "back" || safe == "home" || safe == "scroll_down" || safe == "scroll_up" ||
+                safe.matches(Regex("open_app:(whatsapp|youtube|chrome|instagram|facebook|settings)")) ||
+                safe.startsWith("tap_text:") && safe.length in 10..89 && !safe.contains('\n') && !safe.contains('\r')
+            if (!allowed) return false
+            runOnUiThread {
+                if (!isTrustedOrigin(webView.url)) return@runOnUiThread
+                if (!NiboAccessibilityService.isEnabled()) {
+                    toastRes(R.string.accessibility_not_enabled)
+                    return@runOnUiThread
+                }
+                if (!NiboAccessibilityService.run(safe)) toastRes(R.string.device_command_failed)
+            }
+            return true
         }
 
         @JavascriptInterface

@@ -1,5 +1,6 @@
 package com.nibo.companion
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -23,19 +24,22 @@ import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.core.app.NotificationCompat
 import kotlin.math.abs
 
 /**
- * FloatingNiboService displays a lightweight, draggable NIBO bubble above other apps
- * only after the user explicitly enables overlay permission and turns on Floating Mode.
+ * Floating NIBO: a single draggable robot bubble that expands into a compact
+ * companion panel. Voice and full chat actions open the trusted NIBO app;
+ * the overlay itself never records audio or pretends to run a second chat session.
  */
 class FloatingNiboService : Service() {
 
     private var windowManager: WindowManager? = null
     private var rootContainer: LinearLayout? = null
-    private var quickMenu: LinearLayout? = null
+    private var expandedPanel: LinearLayout? = null
     private var layoutParams: WindowManager.LayoutParams? = null
+    private var idleAnimator: ValueAnimator? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -49,7 +53,6 @@ class FloatingNiboService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-
         if (!Settings.canDrawOverlays(this)) {
             stopSelf()
             return START_NOT_STICKY
@@ -57,7 +60,6 @@ class FloatingNiboService : Service() {
 
         createNotificationChannel()
         val notification = buildNotification()
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
                 NOTIFICATION_ID,
@@ -68,10 +70,7 @@ class FloatingNiboService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
 
-        if (rootContainer == null) {
-            attachFloatingBubble()
-        }
-
+        if (rootContainer == null) attachFloatingBubble()
         return START_STICKY
     }
 
@@ -88,8 +87,6 @@ class FloatingNiboService : Service() {
         }
 
         val bubbleSize = dp(60)
-        val margin = dp(12)
-
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -99,17 +96,17 @@ class FloatingNiboService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = margin
+            x = dp(12)
             y = dp(180)
         }
         layoutParams = params
 
         val container = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.START
+            setPadding(dp(2), dp(2), dp(2), dp(2))
         }
 
-        // Circular NIBO avatar bubble with glowing cyan ring
         val bubble = ImageView(this).apply {
             setImageResource(R.drawable.ic_nibo_splash)
             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -124,43 +121,44 @@ class FloatingNiboService : Service() {
             elevation = dp(8).toFloat()
         }
 
-        // Compact quick-action pill revealed on single tap
-        val menu = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            setPadding(dp(10), dp(6), dp(10), dp(6))
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(24).toFloat()
-                setColor(Color.parseColor("#EE0B1220"))
-                setStroke(dp(1), Color.parseColor("#6622D3EE"))
-            }
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = roundedBackground("#F20B1220", "#6622D3EE", 22)
+            elevation = dp(12).toFloat()
         }
 
-        menu.addView(createActionChip(getString(R.string.floating_action_talk), "#22D3EE") {
-            openMainApp(openVoice = true)
-            toggleQuickMenu()
+        panel.addView(TextView(this).apply {
+            text = getString(R.string.floating_panel_title)
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTypeface(null, android.graphics.Typeface.BOLD)
         })
-        menu.addView(createSpacer(dp(8)))
-        menu.addView(createActionChip(getString(R.string.app_name), "#F7F9FC") {
-            openMainApp(openVoice = false)
-            toggleQuickMenu()
+        panel.addView(TextView(this).apply {
+            text = getString(R.string.floating_panel_message)
+            setTextColor(Color.parseColor("#CBD5E1"))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(0, dp(6), 0, dp(12))
         })
-        menu.addView(createSpacer(dp(8)))
-        menu.addView(createActionChip(getString(R.string.floating_action_hide), "#94A3B8") {
-            stopSelf()
-        })
+        panel.addView(createPanelAction(
+            getString(R.string.floating_action_talk), "#22D3EE", "#0B1220"
+        ) { openMainApp(openVoice = true) })
+        panel.addView(createPanelAction(
+            getString(R.string.floating_action_open_chat), "#26364D", "#F7F9FC"
+        ) { openMainApp(openVoice = false) })
+        panel.addView(createPanelAction(
+            getString(R.string.floating_action_collapse), "#26364D", "#CBD5E1"
+        ) { setExpanded(false) })
+        panel.addView(createPanelAction(
+            getString(R.string.floating_action_hide), "#3A2430", "#FDA4AF"
+        ) { stopSelf() })
 
-        val menuParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            marginStart = dp(8)
-        }
+        val panelParams = LinearLayout.LayoutParams(dp(224), LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = dp(10) }
 
         container.addView(bubble, LinearLayout.LayoutParams(bubbleSize, bubbleSize))
-        container.addView(menu, menuParams)
+        container.addView(panel, panelParams)
 
         var startX = 0
         var startY = 0
@@ -178,15 +176,14 @@ class FloatingNiboService : Service() {
                     touchStartX = event.rawX
                     touchStartY = event.rawY
                     moved = false
+                    stopIdleMotion()
+                    container.translationY = 0f
                     true
                 }
-
                 MotionEvent.ACTION_MOVE -> {
                     val dx = (event.rawX - touchStartX).toInt()
                     val dy = (event.rawY - touchStartY).toInt()
-                    if (abs(dx) > touchSlop || abs(dy) > touchSlop) {
-                        moved = true
-                    }
+                    if (abs(dx) > touchSlop || abs(dy) > touchSlop) moved = true
                     val (maxX, maxY) = getScreenBounds(wm, bubbleSize)
                     currentParams.x = (startX + dx).coerceIn(0, maxX)
                     currentParams.y = (startY + dy).coerceIn(dp(24), maxY)
@@ -194,19 +191,16 @@ class FloatingNiboService : Service() {
                         try {
                             wm.updateViewLayout(container, currentParams)
                         } catch (_: IllegalArgumentException) {
-                            // View already detached
+                            // Overlay has already been detached.
                         }
                     }
                     true
                 }
-
                 MotionEvent.ACTION_UP -> {
-                    if (!moved) {
-                        toggleQuickMenu()
-                    }
+                    if (!moved) setExpanded(panel.visibility != View.VISIBLE)
+                    startIdleMotion(container)
                     true
                 }
-
                 else -> false
             }
         }
@@ -214,41 +208,79 @@ class FloatingNiboService : Service() {
         try {
             wm.addView(container, params)
             rootContainer = container
-            quickMenu = menu
+            expandedPanel = panel
+            startIdleMotion(container)
         } catch (_: Exception) {
             stopSelf()
         }
     }
 
-    private fun toggleQuickMenu() {
-        val menu = quickMenu ?: return
-        menu.visibility = if (menu.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-    }
-
-    private fun createActionChip(label: String, textColorHex: String, onClick: () -> Unit): TextView {
-        return TextView(this).apply {
-            text = label
-            setTextColor(Color.parseColor(textColorHex))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setPadding(dp(8), dp(4), dp(8), dp(4))
-            isSingleLine = true
-            setOnClickListener { onClick() }
+    /** Gentle idle bob: pauses while the user touches/drags the companion. */
+    private fun startIdleMotion(target: View) {
+        if (idleAnimator?.isRunning == true || target.windowToken == null) return
+        idleAnimator = ValueAnimator.ofFloat(0f, -dp(5).toFloat(), 0f).apply {
+            duration = 1900L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener { animator ->
+                if (target.windowToken != null) target.translationY = animator.animatedValue as Float
+            }
+            start()
         }
     }
 
-    private fun createSpacer(widthPx: Int): View {
-        return View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(widthPx, 1)
+    private fun stopIdleMotion() {
+        idleAnimator?.cancel()
+        idleAnimator = null
+    }
+
+    private fun setExpanded(expanded: Boolean) {
+        expandedPanel?.visibility = if (expanded) View.VISIBLE else View.GONE
+    }
+
+    private fun roundedBackground(fill: String, stroke: String, radiusDp: Int) =
+        GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(Color.parseColor(fill))
+            setStroke(dp(1), Color.parseColor(stroke))
         }
+
+    private fun createPanelAction(
+        label: String,
+        backgroundHex: String,
+        textHex: String,
+        onClick: () -> Unit
+    ): TextView = TextView(this).apply {
+        text = label
+        setTextColor(Color.parseColor(textHex))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        setTypeface(null, android.graphics.Typeface.BOLD)
+        gravity = Gravity.CENTER
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+        background = roundedBackground(backgroundHex, "#334F647D", 16)
+        isClickable = true
+        isFocusable = true
+        setOnClickListener { onClick() }
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(6) }
     }
 
     private fun getScreenBounds(wm: WindowManager, itemSize: Int): Pair<Int, Int> {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val bounds = wm.currentWindowMetrics.bounds
-            Pair((bounds.width() - itemSize).coerceAtLeast(0), (bounds.height() - itemSize).coerceAtLeast(0))
+            Pair(
+                (bounds.width() - itemSize).coerceAtLeast(0),
+                (bounds.height() - itemSize).coerceAtLeast(0)
+            )
         } else {
             val dm = resources.displayMetrics
-            Pair((dm.widthPixels - itemSize).coerceAtLeast(0), (dm.heightPixels - itemSize).coerceAtLeast(0))
+            Pair(
+                (dm.widthPixels - itemSize).coerceAtLeast(0),
+                (dm.heightPixels - itemSize).coerceAtLeast(0)
+            )
         }
     }
 
@@ -272,41 +304,31 @@ class FloatingNiboService : Service() {
                 description = getString(R.string.floating_channel_desc)
                 setShowBadge(false)
             }
-            val nm = getSystemService(NotificationManager::class.java)
-            nm?.createNotificationChannel(channel)
+            getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
         }
     }
 
     private fun buildNotification(): Notification {
         val openPending = PendingIntent.getActivity(
-            this,
-            REQ_OPEN,
+            this, REQ_OPEN,
             Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
         val talkPending = PendingIntent.getActivity(
-            this,
-            REQ_TALK,
+            this, REQ_TALK,
             Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra(MainActivity.EXTRA_OPEN_VOICE, true)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
         val stopPending = PendingIntent.getService(
-            this,
-            REQ_STOP,
-            Intent(this, FloatingNiboService::class.java).apply {
-                action = ACTION_STOP
-            },
+            this, REQ_STOP,
+            Intent(this, FloatingNiboService::class.java).apply { action = ACTION_STOP },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -323,25 +345,25 @@ class FloatingNiboService : Service() {
             .build()
     }
 
-    private fun dp(value: Int): Int {
-        return TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            value.toFloat(),
-            resources.displayMetrics
-        ).toInt()
-    }
+    private fun dp(value: Int): Int = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        value.toFloat(),
+        resources.displayMetrics
+    ).toInt()
 
     override fun onDestroy() {
+        stopIdleMotion()
+        rootContainer?.translationY = 0f
         isRunning = false
         rootContainer?.let { view ->
             try {
                 windowManager?.removeView(view)
             } catch (_: IllegalArgumentException) {
-                // Already detached
+                // Already detached.
             }
         }
         rootContainer = null
-        quickMenu = null
+        expandedPanel = null
         super.onDestroy()
     }
 

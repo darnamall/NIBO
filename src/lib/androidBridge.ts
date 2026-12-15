@@ -12,6 +12,9 @@ interface NiboAndroidHost {
   disableFloatingNibo: () => void;
   openAppSettings: () => void;
   retryLoad: () => void;
+  openAccessibilitySettings: () => void;
+  runDeviceCommand: (command: string) => boolean;
+  isDeviceControlEnabled: () => boolean;
 }
 
 declare global {
@@ -68,6 +71,26 @@ export function disableFloatingNibo(): void {
 
 export function openNativeAppSettings(): void {
   getBridge()?.openAppSettings();
+}
+
+export function openAccessibilitySettings(): void {
+  getBridge()?.openAccessibilitySettings();
+}
+
+export function isNativeDeviceControlEnabled(): boolean {
+  try {
+    return Boolean(getBridge()?.isDeviceControlEnabled());
+  } catch {
+    return false;
+  }
+}
+
+export function runNativeDeviceCommand(command: string): boolean {
+  try {
+    return Boolean(getBridge()?.runDeviceCommand(command));
+  } catch {
+    return false;
+  }
 }
 
 export function subscribeFloatingState(

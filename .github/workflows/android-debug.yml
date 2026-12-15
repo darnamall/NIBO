@@ -1,0 +1,71 @@
+name: Android debug APK
+
+on:
+  push:
+    branches:
+      - main
+      - feature/floating-nibo-expand-panel
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # GitHub-hosted Ubuntu runners already include Android command-line tools.
+      # Avoid setup-android's deprecated "sdkmanager tools" installation.
+      - name: Accept Android SDK licenses and install required packages
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android sdkmanager was not found under $ANDROID_HOME/cmdline-tools"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install frontend dependencies and build bundled NIBO UI
+        run: |
+          bun install --frozen-lockfile
+          VITE_API_BASE_URL=https://ais-pre-pkna7jcfipeprnbpa7ae7y-623278137648.europe-west2.run.app bun run build
+          mkdir -p android/app/src/main/assets/nibo-web
+          cp -R dist/. android/app/src/main/assets/nibo-web/
+          mkdir -p android/app/src/main/assets/src
+          cp -R dist/src/. android/app/src/main/assets/src/
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle :app:assembleDebug --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nibo-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

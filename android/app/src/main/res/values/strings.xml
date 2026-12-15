@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NIBO</string>
+    <string name="accessibility_service_name">NIBO device control</string>
+    <string name="accessibility_service_description">Allows NIBO to carry out commands you explicitly give, such as opening supported apps, scrolling, going back, or tapping a named visible control. It does not monitor or record your screen.</string>
+    <string name="accessibility_enabled">NIBO device control is ready.</string>
+    <string name="accessibility_not_enabled">Enable NIBO device control in Accessibility settings first.</string>
+    <string name="device_command_failed">I could not complete that action. Check that the app or control is available.</string>
     <string name="app_slogan">Your Little World. Your Best Companion.</string>
-
-    <!-- Foreground notification -->
     <string name="floating_channel_name">Floating NIBO</string>
     <string name="floating_channel_desc">Keeps your little robot companion floating over other apps when enabled.</string>
     <string name="floating_notification_title">NIBO is floating</string>
     <string name="floating_notification_text">Tap to return to NIBO or use the quick bubble controls.</string>
     <string name="floating_action_talk">Talk</string>
     <string name="floating_action_hide">Hide</string>
-
-    <!-- Permission rationales -->
+    <string name="floating_panel_title">Hi, I am NIBO!</string>
+    <string name="floating_panel_message">I am right here. Start a voice conversation or open the full NIBO chat.</string>
+    <string name="floating_action_open_chat">Open chat</string>
+    <string name="floating_action_collapse">Collapse</string>
     <string name="mic_permission_title">Microphone for Voice Chat</string>
     <string name="mic_permission_message">NIBO needs microphone access only when you speak to him. Audio is processed securely to reply to you.</string>
     <string name="overlay_permission_title">Display Over Other Apps</string>
     <string name="overlay_permission_message">Allow NIBO to draw over other apps so your Floating NIBO bubble can stay on screen. You can turn this off anytime.</string>
     <string name="notification_permission_title">Companion Notifications</string>
     <string name="notification_permission_message">Android requires a notification whenever Floating NIBO is active in the background.</string>
-
-    <!-- Actions & errors -->
     <string name="action_allow">Continue</string>
     <string name="action_not_now">Not now</string>
     <string name="action_open_settings">Open Settings</string>

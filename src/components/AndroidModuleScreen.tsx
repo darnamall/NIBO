@@ -15,6 +15,8 @@ import {
   getNativeAppVersion,
   isAndroidApp,
   openNativeAppSettings,
+  openAccessibilitySettings,
+  isNativeDeviceControlEnabled,
   subscribeFloatingState,
 } from '../lib/androidBridge';
 
@@ -22,11 +24,15 @@ export function AndroidModuleScreen({ onBack }: { onBack: () => void }) {
   const inAndroid = isAndroidApp();
   const appVersion = getNativeAppVersion();
   const [floating, setFloating] = useState(() => getFloatingState());
+  const [deviceControlEnabled, setDeviceControlEnabled] = useState(() => isNativeDeviceControlEnabled());
 
   useEffect(() => {
     if (!inAndroid) return;
     setFloating(getFloatingState());
-    return subscribeFloatingState(setFloating);
+    setDeviceControlEnabled(isNativeDeviceControlEnabled());
+    const unsubscribe = subscribeFloatingState(setFloating);
+    const refresh = window.setInterval(() => setDeviceControlEnabled(isNativeDeviceControlEnabled()), 1200);
+    return () => { unsubscribe(); window.clearInterval(refresh); };
   }, [inAndroid]);
 
   return (
@@ -51,6 +57,7 @@ export function AndroidModuleScreen({ onBack }: { onBack: () => void }) {
       </div>
 
       {inAndroid ? (
+        <>
         <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -92,6 +99,30 @@ export function AndroidModuleScreen({ onBack }: { onBack: () => void }) {
             </div>
           </div>
         </section>
+
+        <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-base font-semibold">NIBO Device Control</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                {deviceControlEnabled
+                  ? 'Device control is enabled. Give NIBO a clear spoken command.'
+                  : 'Optional: enable Accessibility so NIBO can carry out commands you explicitly give.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openAccessibilitySettings()}
+              className="px-4 py-2 rounded-xl bg-[#0891B2] hover:bg-[#06B6D4] text-white text-xs font-semibold whitespace-nowrap"
+            >
+              {deviceControlEnabled ? 'Accessibility Settings' : 'Enable Device Control'}
+            </button>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Supports opening selected apps, Back, Home, scrolling, and tapping a named visible control. NIBO does not continuously read your screen. Sending messages, deleting content, payments, and purchases are blocked.
+          </p>
+        </section>
+        </>
       ) : (
         <div className="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 text-xs text-sky-900 dark:text-sky-200 flex items-start gap-2.5">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
@@ -110,8 +141,8 @@ export function AndroidModuleScreen({ onBack }: { onBack: () => void }) {
           },
           {
             icon: Mic,
-            title: 'Explicit Microphone',
-            desc: 'Checks Android RECORD_AUDIO permission with a rationale prompt before granting WebView microphone access.',
+            title: 'User-Controlled Accessibility',
+            desc: 'Only runs explicit allowlisted commands after you enable Android Accessibility. Sensitive actions such as send, delete, and payment are blocked.',
           },
           {
             icon: ShieldCheck,
@@ -146,6 +177,7 @@ export function AndroidModuleScreen({ onBack }: { onBack: () => void }) {
           <li>· /android/app/src/main/AndroidManifest.xml</li>
           <li>· /android/app/src/main/java/com/nibo/companion/MainActivity.kt</li>
           <li>· /android/app/src/main/java/com/nibo/companion/FloatingNiboService.kt</li>
+          <li>· /android/app/src/main/java/com/nibo/companion/NiboAccessibilityService.kt</li>
           <li>· /android/app/src/main/res/mipmap-* (ic_launcher &amp; round PNGs + adaptive XML)</li>
           <li>· /android/app/src/main/res/drawable-nodpi/ic_nibo_splash.png &amp; ic_nibo_foreground.png</li>
           <li>· /android/app/src/main/res/values, values-ar, values-fr, values-night, xml/network_security_config.xml</li>

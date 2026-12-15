@@ -13,8 +13,8 @@
     <string name="floating_notification_text">Tap to return to NIBO or use the quick bubble controls.</string>
     <string name="floating_action_talk">Talk</string>
     <string name="floating_action_hide">Hide</string>
-    <string name="floating_panel_title">Hi, I'm NIBO!</string>
-    <string name="floating_panel_message">I'm right here. Start a voice conversation or open the full NIBO chat.</string>
+    <string name="floating_panel_title">Hi, I am NIBO!</string>
+    <string name="floating_panel_message">I am right here. Start a voice conversation or open the full NIBO chat.</string>
     <string name="floating_action_open_chat">Open chat</string>
     <string name="floating_action_collapse">Collapse</string>
     <string name="mic_permission_title">Microphone for Voice Chat</string>

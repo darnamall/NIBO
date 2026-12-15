@@ -14,6 +14,7 @@ interface NiboAndroidHost {
   retryLoad: () => void;
   openAccessibilitySettings: () => void;
   runDeviceCommand: (command: string) => boolean;
+  isDeviceControlEnabled: () => boolean;
 }
 
 declare global {
@@ -74,6 +75,14 @@ export function openNativeAppSettings(): void {
 
 export function openAccessibilitySettings(): void {
   getBridge()?.openAccessibilitySettings();
+}
+
+export function isNativeDeviceControlEnabled(): boolean {
+  try {
+    return Boolean(getBridge()?.isDeviceControlEnabled());
+  } catch {
+    return false;
+  }
 }
 
 export function runNativeDeviceCommand(command: string): boolean {

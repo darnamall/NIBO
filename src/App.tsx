@@ -1,3 +1,4 @@
+import { apiUrl } from './lib/api';
 import { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { AnimatePresence } from 'motion/react';
@@ -108,7 +109,7 @@ export default function App() {
   useEffect(() => {
     const timer = window.setTimeout(() => setShowSplash(false), 950);
     void testConnection();
-    fetch('/api/status')
+    fetch(apiUrl('/api/status'))
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d && setServerStatus(d as ServerStatus))
       .catch(() => {});

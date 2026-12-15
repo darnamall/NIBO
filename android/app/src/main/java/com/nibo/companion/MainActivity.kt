@@ -519,6 +519,37 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun openAccessibilitySettings() {
+            runOnUiThread {
+                if (isTrustedOrigin(webView.url)) {
+                    try {
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    } catch (_: ActivityNotFoundException) {
+                        toastRes(R.string.accessibility_not_enabled)
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun runDeviceCommand(command: String): Boolean {
+            val safe = command.trim().take(100)
+            val allowed = safe == "back" || safe == "home" || safe == "scroll_down" || safe == "scroll_up" ||
+                safe.matches(Regex("open_app:(whatsapp|youtube|chrome|instagram|facebook|settings)")) ||
+                safe.matches(Regex("tap_text:[^\\\\r\\\\n]{1,80}"))
+            if (!allowed) return false
+            runOnUiThread {
+                if (!isTrustedOrigin(webView.url)) return@runOnUiThread
+                if (!NiboAccessibilityService.isEnabled()) {
+                    toastRes(R.string.accessibility_not_enabled)
+                    return@runOnUiThread
+                }
+                if (!NiboAccessibilityService.run(safe)) toastRes(R.string.device_command_failed)
+            }
+            return true
+        }
+
+        @JavascriptInterface
         fun openAppSettings() {
             runOnUiThread {
                 if (isTrustedOrigin(webView.url)) {

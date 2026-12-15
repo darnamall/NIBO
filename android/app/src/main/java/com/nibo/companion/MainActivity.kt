@@ -532,6 +532,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun isDeviceControlEnabled(): Boolean = NiboAccessibilityService.isEnabled()
+
+        @JavascriptInterface
         fun runDeviceCommand(command: String): Boolean {
             val safe = command.trim().take(100)
             val allowed = safe == "back" || safe == "home" || safe == "scroll_down" || safe == "scroll_up" ||

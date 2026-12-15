@@ -50,6 +50,8 @@ jobs:
           VITE_API_BASE_URL=https://ais-pre-pkna7jcfipeprnbpa7ae7y-623278137648.europe-west2.run.app bun run build
           mkdir -p android/app/src/main/assets/nibo-web
           cp -R dist/. android/app/src/main/assets/nibo-web/
+          mkdir -p android/app/src/main/assets/src
+          cp -R dist/src/. android/app/src/main/assets/src/
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4

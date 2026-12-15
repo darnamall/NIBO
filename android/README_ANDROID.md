@@ -65,7 +65,7 @@ gradle :app:bundleRelease
 
 ## Build with GitHub Actions
 
-A workflow is included at `.github/workflows/android-debug.yml`. Push this branch or open a pull request to run the Android debug build. If successful, download the `nibo-debug-apk` artifact from the workflow run.
+A workflow is included at `.github/workflows/android-debug.yml`. It uses the Android SDK preinstalled on GitHub-hosted Ubuntu runners and installs Platform 35 / Build Tools 35.0.0 directly. Push this branch or open a pull request to run the Android debug build. If successful, download the `nibo-debug-apk` artifact from the workflow run.
 
 ## Server URL
 

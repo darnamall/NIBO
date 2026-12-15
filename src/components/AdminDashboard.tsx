@@ -1,3 +1,4 @@
+import { apiUrl } from '../lib/api';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Plus, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
 import {
@@ -71,7 +72,7 @@ export function AdminDashboard({
     try {
       const token = await getIdTokenOrNull();
       const [statsRes, usersData, annData, cfgData, logData] = await Promise.all([
-        fetch('/api/admin/stats', { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
+        fetch(apiUrl('/api/admin/stats', { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
         adminListUsers(),
         fetchActiveAnnouncements(),
         fetchAppConfig(),

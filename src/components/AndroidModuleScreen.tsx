@@ -57,6 +57,7 @@ export function AndroidModuleScreen({ onBack }: { onBack: () => void }) {
       </div>
 
       {inAndroid ? (
+        <>
         <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -121,6 +122,7 @@ export function AndroidModuleScreen({ onBack }: { onBack: () => void }) {
             Supports opening selected apps, Back, Home, scrolling, and tapping a named visible control. NIBO does not continuously read your screen. Sending messages, deleting content, payments, and purchases are blocked.
           </p>
         </section>
+        </>
       ) : (
         <div className="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 text-xs text-sky-900 dark:text-sky-200 flex items-start gap-2.5">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
